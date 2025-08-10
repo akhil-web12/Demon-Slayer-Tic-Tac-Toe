@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Demon Slayer Tic Tac Toe</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: url('Demon_Slayer.jpg') no-repeat center center fixed;
+            background-size: cover;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 0;
+        }
+        h1 {
+            text-align: center;
+            color: white;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.8);
+            margin-top: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        .theme-buttons {
+            text-align: center;
+            margin: 100px 0;
+            z-index: 1;
+            position: relative;
+        }
+        .theme-buttons button {
+            margin: 0 5px;
+            padding: 8px 15px;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+            color: white;
+        }
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-gap: 3px;
+            justify-content: center;
+            margin-top: 50px;
+            z-index: 1;
+            position: relative;
+        }
+        .cell {
+            width: 100px;
+            height: 100px;
+            background: #444;
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .cell:hover {
+            transform: scale(1.05);
+        }
+        .winner {
+            margin-top: 20px;
+            font-size: 1.5rem;
+            color: #fff;
+            text-align: center;
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.8);
+            position: relative;
+            z-index: 1;
+        }
+        button.restart {
+            display: block;
+            margin: 10px auto;
+            padding: 8px 15px;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 6px;
+            border: none;
+            background: #0f5132;
+            color: white;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+            z-index: 1;
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+    <h1>⚔️ Demon Slayer Tic Tac Toe ⚡</h1>
+    <div class="theme-buttons">
+        <button style="background:#0f5132;" onclick="setTheme('tanjiro')">Tanjiro</button>
+        <button style="background:#d4af37;" onclick="setTheme('zenitsu')">Zenitsu</button>
+        <button style="background:#1e3a8a;" onclick="setTheme('inosuke')">Inosuke</button>
+    </div>
+
+    <div class="board" id="board"></div>
+    <div class="winner" id="winner"></div>
+    <button class="restart" onclick="restart()">Restart Game</button>
+
+    <script>
+        let board = ["", "", "", "", "", "", "", "", ""];
+        let currentPlayer = "⚔️";
+        const cells = [];
+        const boardEl = document.getElementById("board");
+        const winnerEl = document.getElementById("winner");
+
+        let themes = {
+            tanjiro: {
+                bg: "tanjiro_bg.jpg",
+                cell: "repeating-linear-gradient(45deg, #0f5132, #0f5132 25px, black 25px, black 50px)",
+                hover: "#00ff88"
+            },
+            zenitsu: {
+                bg: "zenitsu_bg.jpg",
+                cell: "repeating-linear-gradient(45deg, #d4af37, #d4af37 25px, #8b7500 25px, #8b7500 50px)",
+                hover: "#ffdd00"
+            },
+            inosuke: {
+                bg: "inosuke_bg.jpg",
+                cell: "repeating-linear-gradient(45deg, #1e3a8a, #1e3a8a 25px, #0f172a 25px, #0f172a 50px)",
+                hover: "#3b82f6"
+            }
+        };
+
+        function createBoard() {
+            boardEl.innerHTML = "";
+            cells.length = 0;
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement("div");
+                cell.classList.add("cell");
+                cell.addEventListener("click", () => makeMove(i));
+                boardEl.appendChild(cell);
+                cells.push(cell);
+            }
+        }
+
+        function makeMove(index) {
+            if (board[index] === "" && winnerEl.textContent === "") {
+                board[index] = currentPlayer;
+                cells[index].textContent = currentPlayer;
+
+                if (checkWinner(currentPlayer)) {
+                    winnerEl.textContent = currentPlayer === "⚔️" ? "🎉 You Win!" : "💻 Computer Wins!";
+                    return;
+                }
+
+                if (board.every(cell => cell !== "")) {
+                    winnerEl.textContent = "It's a Draw!";
+                    return;
+                }
+
+                if (currentPlayer === "⚔️") {
+                    currentPlayer = "⚡";
+                    computerMove();
+                }
+            }
+        }
+
+        function computerMove() {
+            let emptyCells = board.map((val, idx) => val === "" ? idx : null).filter(v => v !== null);
+            let move = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+            board[move] = "⚡";
+            cells[move].textContent = "⚡";
+
+            if (checkWinner("⚡")) {
+                winnerEl.textContent = "💻 Computer Wins!";
+            } else if (board.every(cell => cell !== "")) {
+                winnerEl.textContent = "It's a Draw!";
+            }
+
+            currentPlayer = "⚔️";
+        }
+
+        function checkWinner(player) {
+            const winPatterns = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                [0, 4, 8], [2, 4, 6]
+            ];
+            return winPatterns.some(pattern =>
+                pattern.every(index => board[index] === player)
+            );
+        }
+
+        function restart() {
+            board = ["", "", "", "", "", "", "", "", ""];
+            currentPlayer = "⚔️";
+            winnerEl.textContent = "";
+            cells.forEach(cell => cell.textContent = "");
+        }
+
+        function setTheme(name) {
+            document.body.style.background = `url('${themes[name].bg}') no-repeat center center fixed`;
+            document.body.style.backgroundSize = "cover";
+
+            cells.forEach(cell => {
+                cell.style.background = themes[name].cell;
+            });
+
+            const styleSheet = document.styleSheets[0];
+            let hoverRuleIndex = -1;
+            for (let i = 0; i < styleSheet.cssRules.length; i++) {
+                if (styleSheet.cssRules[i].selectorText === ".cell:hover") {
+                    hoverRuleIndex = i;
+                    break;
+                }
+            }
+            if (hoverRuleIndex !== -1) {
+                styleSheet.deleteRule(hoverRuleIndex);
+            }
+            styleSheet.insertRule(`.cell:hover { transform: scale(1.05); box-shadow: 0 0 10px ${themes[name].hover}; }`, styleSheet.cssRules.length);
+        }
+
+        createBoard();
+    </script>
+</body>
+</html>
